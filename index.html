@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تسجيل أوردر — أروبة</title>
-  <meta name="description" content="سجّل بيانات أوردرك من براند أروبة للحلويات وأرسله مباشرة عبر واتساب." />
+  <meta name="description" content="سجّل بيانات أوردرك من براند أروبة للحلويات." />
   <link rel="icon" type="image/png" href="aroba_logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,10 +32,7 @@
       padding: 16px 12px 36px;
       -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 460px;
-      margin: 0 auto;
-    }
+    .container { max-width: 460px; margin: 0 auto; }
     .header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -58,22 +55,9 @@
       justify-content: center;
       box-shadow: 0 6px 16px rgba(234, 28, 36, 0.08);
     }
-    .logo-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .header p {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .header h1 { margin: 0; font-size: 21px; font-weight: 800; color: var(--text); }
+    .header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -81,9 +65,7 @@
       padding: 16px;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
     }
-    .field {
-      margin-bottom: 14px;
-    }
+    .field { margin-bottom: 14px; }
     label {
       display: block;
       font-size: 13px;
@@ -108,11 +90,7 @@
       box-shadow: 0 0 0 3px rgba(234, 28, 36, 0.10);
     }
     textarea { resize: vertical; min-height: 86px; line-height: 1.5; }
-    .cats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .cats { display: flex; flex-wrap: wrap; gap: 7px; }
     .cat-btn {
       border: 1.2px solid var(--border);
       background: #fff;
@@ -122,19 +100,13 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
     }
     .cat-btn.active {
       background: var(--red-soft);
       border-color: var(--red);
       color: var(--red-dark);
     }
-    .gps-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      align-items: center;
-    }
+    .gps-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
     .gps-btn {
       flex: 1;
       border: 1.2px solid var(--red-border);
@@ -151,26 +123,33 @@
       border-color: var(--green-border);
       color: var(--green);
     }
-    .gps-status {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      word-break: break-all;
-    }
+    .gps-status { margin-top: 6px; font-size: 12px; color: var(--muted); word-break: break-all; }
     .submit-btn {
       width: 100%;
       border: none;
-      background: var(--green);
+      background: var(--red);
       color: #fff;
       font-size: 15.5px;
       font-weight: 800;
       padding: 14px;
       border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+      box-shadow: 0 6px 16px rgba(234, 28, 36, 0.22);
       margin-top: 6px;
     }
-    .submit-btn:hover { filter: brightness(0.96); }
+    .submit-btn:disabled { opacity: 0.65; cursor: wait; }
+    .wa-btn {
+      width: 100%;
+      margin-top: 8px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
     .copy-btn {
       width: 100%;
       margin-top: 8px;
@@ -183,13 +162,37 @@
       border-radius: 12px;
       cursor: pointer;
     }
-    .note {
-      margin-top: 12px;
+    .success-box {
+      display: none;
       text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
+      padding: 24px 16px;
     }
+    .success-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      color: var(--green);
+      font-size: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .order-code {
+      display: inline-block;
+      margin: 8px 0 12px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red-dark);
+      font-weight: 800;
+      font-size: 14px;
+      direction: ltr;
+    }
+    .note { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .toast {
       position: fixed;
       bottom: 18px;
@@ -266,18 +269,32 @@
         <textarea id="details" required placeholder="اكتب المقاسات، النكهات، الكمية، أو أي كتابة مطلوبة على التورتة..."></textarea>
       </div>
 
-      <button type="submit" class="submit-btn">إرسال الأوردر عبر واتساب لأروبة</button>
+      <button type="submit" class="submit-btn" id="submitBtn">تأكيد وإرسال طلب الأوردر</button>
       <button type="button" class="copy-btn" id="copyBtn">نسخ بيانات الأوردر</button>
     </form>
 
+    <section class="card success-box" id="successBox">
+      <div class="success-icon">✓</div>
+      <h2 style="margin:0;font-size:20px;font-weight:800;">تم استلام طلبك بنجاح!</h2>
+      <div class="order-code" id="orderCode">ARO-...</div>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.6;margin:0 0 14px;">
+        طلبك وصلنا في أروبة تلقائياً 🌸<br/>هنراجع التفاصيل ونرد عليك قريباً بالتسعير والتوصيل وتأكيد الحجز.
+      </p>
+      <button type="button" class="wa-btn" id="successWaBtn">إرسال نسخة على واتساب أروبة (اختياري)</button>
+      <button type="button" class="copy-btn" id="newOrderBtn">تسجيل أوردر آخر</button>
+    </section>
+
     <div class="note">
-      بعد الإرسال على واتساب، هنراجع طلبك فوراً ونرد عليك بالتسعير والتوصيل وتأكيد الحجز.
+      بعد الإرسال، هنراجع طلبك فوراً ونرد عليك بالتسعير والتوصيل وتأكيد الحجز.
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    // اختياري: يمكنك وضع رابط Google Apps Script الافتراضي هنا لاحقاً لو حبيت رابط قصير بدون ?api=
+    const DEFAULT_APPS_SCRIPT_URL = '';
+
     const regions = {
       'القاهرة': [
         'مدينة نصر', 'مصر الجديدة', 'التجمع الخامس', 'التجمع الأول', 'التجمع الثالث',
@@ -307,12 +324,10 @@
       regionSel.appendChild(grp);
     });
 
-    // Default delivery date = +3 days
     const defDate = new Date();
     defDate.setDate(defDate.getDate() + 3);
     document.getElementById('date').value = defDate.toISOString().slice(0, 10);
 
-    // Categories toggle
     const selectedCats = new Set();
     document.querySelectorAll('.cat-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -327,7 +342,6 @@
       });
     });
 
-    // GPS Location
     let gpsLink = '';
     const gpsBtn = document.getElementById('gpsBtn');
     const gpsStatus = document.getElementById('gpsStatus');
@@ -358,55 +372,117 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 2600);
+      setTimeout(() => t.style.display = 'none', 2800);
     }
 
-    function buildMessage() {
-      const name = document.getElementById('name').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const region = document.getElementById('region').value.trim();
-      const address = document.getElementById('address').value.trim();
-      const date = document.getElementById('date').value.trim();
-      const details = document.getElementById('details').value.trim();
-      const cats = Array.from(selectedCats).join('، ');
+    function collectPayload() {
+      return {
+        name: document.getElementById('name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        region: document.getElementById('region').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        location: gpsLink,
+        deliveryDate: document.getElementById('date').value.trim(),
+        categories: Array.from(selectedCats).join('، '),
+        details: document.getElementById('details').value.trim(),
+      };
+    }
 
-      const lines = [
-        '#اوردر_أروبة',
-        `الاسم: ${name}`,
-        `التليفون: ${phone}`,
-        `المنطقة: ${region}`,
-        `العنوان: ${address}`,
-      ];
-      if (gpsLink) lines.push(`اللوكيشن: ${gpsLink}`);
-      lines.push(`تاريخ التسليم: ${date}`);
-      if (cats) lines.push(`الأصناف: ${cats}`);
-      lines.push(`تفاصيل الأوردر: ${details}`);
+    function buildMessage(p, orderId = '') {
+      const lines = ['#اوردر_أروبة'];
+      if (orderId) lines.push(`رقم الطلب: ${orderId}`);
+      lines.push(
+        `الاسم: ${p.name}`,
+        `التليفون: ${p.phone}`,
+        `المنطقة: ${p.region}`,
+        `العنوان: ${p.address}`
+      );
+      if (p.location) lines.push(`اللوكيشن: ${p.location}`);
+      lines.push(`تاريخ التسليم: ${p.deliveryDate}`);
+      if (p.categories) lines.push(`الأصناف: ${p.categories}`);
+      lines.push(`تفاصيل الأوردر: ${p.details}`);
       return lines.join('\n');
     }
 
-    // Read ?wa= business phone number if passed from the Android app
     const params = new URLSearchParams(window.location.search);
     const waParam = (params.get('wa') || '').replace(/[^\d]/g, '');
     const waNumber = (waParam.startsWith('01') && waParam.length === 11) ? '2' + waParam : waParam;
+    const apiUrl = (params.get('api') || DEFAULT_APPS_SCRIPT_URL || '').trim();
 
-    document.getElementById('orderForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const msg = buildMessage();
+    let lastMessage = '';
+
+    function openWhatsApp(msg) {
       const encoded = encodeURIComponent(msg);
       const url = waNumber
         ? `https://wa.me/${waNumber}?text=${encoded}`
         : `https://wa.me/?text=${encoded}`;
       window.location.href = url;
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const payload = collectPayload();
+      const btn = document.getElementById('submitBtn');
+
+      if (!apiUrl) {
+        openWhatsApp(buildMessage(payload));
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'جاري إرسال طلبك لأروبة...';
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          const orderId = json.id || 'ARO-OK';
+          lastMessage = buildMessage(payload, orderId);
+          document.getElementById('orderCode').textContent = orderId;
+          document.getElementById('orderForm').style.display = 'none';
+          document.getElementById('successBox').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        throw new Error('server_rejected');
+      } catch (err) {
+        showToast('تعذّر الحفظ التلقائي الآن — جاري فتح واتساب كبديل...');
+        setTimeout(() => openWhatsApp(buildMessage(payload)), 900);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'تأكيد وإرسال طلب الأوردر';
+      }
+    });
+
+    document.getElementById('successWaBtn').addEventListener('click', () => {
+      if (lastMessage) openWhatsApp(lastMessage);
+    });
+
+    document.getElementById('newOrderBtn').addEventListener('click', () => {
+      document.getElementById('orderForm').reset();
+      document.getElementById('date').value = defDate.toISOString().slice(0, 10);
+      selectedCats.clear();
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      gpsLink = '';
+      gpsBtn.classList.remove('ok');
+      gpsBtn.textContent = '📍 تحديد موقعي الحالي (GPS)';
+      gpsStatus.textContent = 'اختياري — لو ضغطت عليه هنبعت رابط اللوكيشن على الخريطة تلقائياً';
+      document.getElementById('successBox').style.display = 'none';
+      document.getElementById('orderForm').style.display = 'block';
     });
 
     document.getElementById('copyBtn').addEventListener('click', async () => {
       const form = document.getElementById('orderForm');
       if (!form.reportValidity()) return;
       try {
-        await navigator.clipboard.writeText(buildMessage());
+        await navigator.clipboard.writeText(buildMessage(collectPayload()));
         showToast('تم نسخ بيانات الأوردر ✓');
       } catch {
-        showToast('تعذّر النسخ التلقائي — اضغط إرسال عبر واتساب');
+        showToast('تعذّر النسخ التلقائي');
       }
     });
   </script>
