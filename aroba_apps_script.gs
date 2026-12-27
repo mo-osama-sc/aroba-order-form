@@ -61,13 +61,13 @@ function getOrCreateImagesFolder_() {
 
 function saveBase64Image_(dataUrl, fileName) {
   try {
-    if (!dataUrl || typeof dataUrl !== 'string') return null;
+    if (!dataUrl || typeof dataUrl !== 'string') return { error: 'empty_data' };
     const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.\-]+);base64,(.+)$/);
-    if (!match) return null;
+    if (!match) return { error: 'invalid_data_url' };
     const mime = match[1];
     const b64 = match[2];
     const bytes = Utilities.base64Decode(b64);
-    if (bytes.length > 3 * 1024 * 1024) return null; // حد أقصى 3 ميجا للصورة الواحدة
+    if (bytes.length > 3 * 1024 * 1024) return { error: 'image_too_large' };
     const blob = Utilities.newBlob(bytes, mime, fileName);
     const folder = getOrCreateImagesFolder_();
     const file = folder.createFile(blob);
@@ -78,8 +78,15 @@ function saveBase64Image_(dataUrl, fileName) {
       directUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200'
     };
   } catch (err) {
-    return null;
+    return { error: String(err) };
   }
+}
+
+/** شغّل الدالة دي مرة واحدة فقط من زر Run في Apps Script لتفعيل صلاحية Google Drive وتجهيز الشيت */
+function testDrivePermission() {
+  getOrCreateSheet_();
+  const folder = getOrCreateImagesFolder_();
+  Logger.log('OK - Images folder ready: ' + folder.getName() + ' (' + folder.getUrl() + ')');
 }
 
 function safeCell_(val) {
@@ -123,6 +130,7 @@ function doPost(e) {
 
     const savedItems = [];
     const viewLinks = [];
+    const imageErrors = [];
     if (Array.isArray(data.items)) {
       for (let i = 0; i < Math.min(data.items.length, 20); i++) {
         const raw = data.items[i] || {};
@@ -133,10 +141,12 @@ function doPost(e) {
         let imageId = '';
         if (raw.imageData) {
           const saved = saveBase64Image_(raw.imageData, orderId + '_item' + (i + 1) + '.jpg');
-          if (saved) {
+          if (saved && saved.fileId) {
             imageId = saved.fileId;
             imageUrl = saved.viewUrl;
             viewLinks.push('صنف ' + (i + 1) + ': ' + saved.viewUrl);
+          } else if (saved && saved.error) {
+            imageErrors.push('صنف ' + (i + 1) + ': ' + saved.error);
           }
         }
         if (itemName || itemDesc || imageUrl) {
@@ -177,7 +187,7 @@ function doPost(e) {
       details,
       'جديد',
       savedItems.length > 0 ? JSON.stringify(savedItems) : '',
-      viewLinks.join('\n')
+      viewLinks.length > 0 ? viewLinks.join('\n') : (imageErrors.length > 0 ? 'خطأ حفظ الصورة: ' + imageErrors.join(' | ') : '')
     ]);
 
     if (NOTIFY_EMAIL && NOTIFY_EMAIL.indexOf('@') > 0) {
@@ -194,7 +204,7 @@ function doPost(e) {
       } catch (_) {}
     }
 
-    return jsonOut_({ ok: true, id: orderId, imagesSaved: viewLinks.length });
+    return jsonOut_({ ok: true, id: orderId, imagesSaved: viewLinks.length, imageErrors: imageErrors });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
   }
