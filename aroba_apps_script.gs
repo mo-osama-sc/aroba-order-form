@@ -1,6 +1,7 @@
 /**
  * سكريبت ربط فورم عملاء "أروبة" مع Google Sheet وتطبيق الأندرويد "اوردرات أروبة"
- * الإصدار المحدّث: يدعم الأصناف المتعددة (اسم المنتج + العدد + الوصف + صورة مرجعية لكل صنف)
+ * الإصدار المحدّث: يدعم الأصناف المتعددة + حفظ الصور المرجعية في Google Drive
+ * وتحميلها بشكل خاص وآمن داخل التطبيق عبر SECRET_KEY (بدون مشاركة الصور للعامة!)
  */
 
 const SECRET_KEY = 'aroba2026';
@@ -20,7 +21,8 @@ const HEADERS = [
   'الأصناف',
   'تفاصيل الأوردر',
   'الحالة',
-  'بيانات الأصناف والصور (JSON)'
+  'بيانات الأصناف والصور (JSON)',
+  'روابط الصور المرجعية'
 ];
 
 function getOrCreateSheet_() {
@@ -38,11 +40,15 @@ function getOrCreateSheet_() {
       .setFontColor('#FFFFFF');
     sheet.setFrozenRows(1);
     sheet.setRightToLeft(true);
-  } else if (sheet.getLastColumn() < HEADERS.length) {
-    sheet.getRange(1, 12).setValue(HEADERS[11])
-      .setFontWeight('bold')
-      .setBackground('#EA1C24')
-      .setFontColor('#FFFFFF');
+  } else {
+    for (let col = 12; col <= HEADERS.length; col++) {
+      if (!String(sheet.getRange(1, col).getValue() || '').trim()) {
+        sheet.getRange(1, col).setValue(HEADERS[col - 1])
+          .setFontWeight('bold')
+          .setBackground('#EA1C24')
+          .setFontColor('#FFFFFF');
+      }
+    }
   }
   return sheet;
 }
@@ -55,20 +61,24 @@ function getOrCreateImagesFolder_() {
 
 function saveBase64Image_(dataUrl, fileName) {
   try {
-    if (!dataUrl || typeof dataUrl !== 'string') return '';
+    if (!dataUrl || typeof dataUrl !== 'string') return null;
     const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.\-]+);base64,(.+)$/);
-    if (!match) return '';
+    if (!match) return null;
     const mime = match[1];
     const b64 = match[2];
     const bytes = Utilities.base64Decode(b64);
-    if (bytes.length > 3 * 1024 * 1024) return ''; // حد أقصى 3 ميجا للصورة الواحدة
+    if (bytes.length > 3 * 1024 * 1024) return null; // حد أقصى 3 ميجا للصورة الواحدة
     const blob = Utilities.newBlob(bytes, mime, fileName);
     const folder = getOrCreateImagesFolder_();
     const file = folder.createFile(blob);
-    // ملاحظة: الصورة محفوظة في مجلد Google Drive الخاص بك فقط؛ لفتحها داخل التطبيق مباشرة يمكنك جعل الملف viewable بالرابط أو فتحه من Drive.
-    return 'https://drive.google.com/uc?export=view&id=' + file.getId();
-  } catch (_) {
-    return '';
+    const fileId = file.getId();
+    return {
+      fileId: fileId,
+      viewUrl: 'https://drive.google.com/file/d/' + fileId + '/view',
+      directUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200'
+    };
+  } catch (err) {
+    return null;
   }
 }
 
@@ -82,6 +92,17 @@ function jsonOut_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function extractDriveFileId_(input) {
+  if (!input) return '';
+  const s = String(input).trim();
+  if (/^[a-zA-Z0-9_\-]{20,}$/.test(s)) return s;
+  const m1 = s.match(/[?&]id=([a-zA-Z0-9_\-]+)/);
+  if (m1) return m1[1];
+  const m2 = s.match(/\/d\/([a-zA-Z0-9_\-]+)/);
+  if (m2) return m2[1];
+  return '';
 }
 
 function doPost(e) {
@@ -100,8 +121,8 @@ function doPost(e) {
       + '-' + Math.floor(100 + Math.random() * 900);
     const submittedAt = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm');
 
-    // معالجة الأصناف المتعددة + حفظ أي صور مرجعية داخل Google Drive
     const savedItems = [];
+    const viewLinks = [];
     if (Array.isArray(data.items)) {
       for (let i = 0; i < Math.min(data.items.length, 20); i++) {
         const raw = data.items[i] || {};
@@ -109,14 +130,21 @@ function doPost(e) {
         const itemQty = safeCell_(raw.quantity || '1').substring(0, 30);
         const itemDesc = safeCell_(raw.description).substring(0, 600);
         let imageUrl = '';
+        let imageId = '';
         if (raw.imageData) {
-          imageUrl = saveBase64Image_(raw.imageData, orderId + '_item' + (i + 1) + '.jpg');
+          const saved = saveBase64Image_(raw.imageData, orderId + '_item' + (i + 1) + '.jpg');
+          if (saved) {
+            imageId = saved.fileId;
+            imageUrl = saved.viewUrl;
+            viewLinks.push('صنف ' + (i + 1) + ': ' + saved.viewUrl);
+          }
         }
         if (itemName || itemDesc || imageUrl) {
           savedItems.push({
             name: itemName,
             quantity: itemQty || '1',
             description: itemDesc,
+            imageId: imageId,
             imageUrl: imageUrl
           });
         }
@@ -148,7 +176,8 @@ function doPost(e) {
       categories,
       details,
       'جديد',
-      savedItems.length > 0 ? JSON.stringify(savedItems) : ''
+      savedItems.length > 0 ? JSON.stringify(savedItems) : '',
+      viewLinks.join('\n')
     ]);
 
     if (NOTIFY_EMAIL && NOTIFY_EMAIL.indexOf('@') > 0) {
@@ -159,12 +188,13 @@ function doPost(e) {
           body: 'الاسم: ' + name + '\nالتليفون: ' + phone + '\nالمنطقة: ' + region +
                 '\nالعنوان: ' + address + (location ? '\nاللوكيشن: ' + location : '') +
                 '\nتاريخ التسليم: ' + deliveryDate +
-                '\nالأصناف:\n' + details
+                '\nالأصناف:\n' + details +
+                (viewLinks.length > 0 ? '\n\nالصور المرجعية:\n' + viewLinks.join('\n') : '')
         });
       } catch (_) {}
     }
 
-    return jsonOut_({ ok: true, id: orderId });
+    return jsonOut_({ ok: true, id: orderId, imagesSaved: viewLinks.length });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
   }
@@ -175,11 +205,32 @@ function doGet(e) {
   if (!SECRET_KEY || String(params.key || '') !== SECRET_KEY) {
     return jsonOut_({ ok: false, error: 'unauthorized' });
   }
-  const sheet = getOrCreateSheet_();
-  const rows = sheet.getDataRange().getValues();
   const action = String(params.action || '');
 
-  if (action === 'ping') return jsonOut_({ ok: true, totalRows: Math.max(0, rows.length - 1) });
+  // جلب صورة مرجعية بشكل خاص وآمن داخل التطبيق باستخدام SECRET_KEY
+  if (action === 'image') {
+    try {
+      const fileId = extractDriveFileId_(params.id || params.url || '');
+      if (!fileId) return jsonOut_({ ok: false, error: 'missing_file_id' });
+      const file = DriveApp.getFileById(fileId);
+      const blob = file.getBlob();
+      const b64 = Utilities.base64Encode(blob.getBytes());
+      return jsonOut_({
+        ok: true,
+        mimeType: blob.getContentType() || 'image/jpeg',
+        base64: b64
+      });
+    } catch (err) {
+      return jsonOut_({ ok: false, error: String(err) });
+    }
+  }
+
+  const sheet = getOrCreateSheet_();
+  const rows = sheet.getDataRange().getValues();
+
+  if (action === 'ping') {
+    return jsonOut_({ ok: true, totalRows: Math.max(0, rows.length - 1), supportsImages: true });
+  }
 
   if (action === 'pending') {
     const orders = [];
@@ -193,7 +244,18 @@ function doGet(e) {
         let items = [];
         const rawItemsJson = String(r[11] || '').trim();
         if (rawItemsJson.startsWith('[')) {
-          try { items = JSON.parse(rawItemsJson); } catch (_) {}
+          try {
+            items = JSON.parse(rawItemsJson).map(it => {
+              const id = it.imageId || extractDriveFileId_(it.imageUrl || '');
+              return {
+                name: it.name || '',
+                quantity: it.quantity || '1',
+                description: it.description || '',
+                imageId: id,
+                imageUrl: it.imageUrl || (id ? 'https://drive.google.com/file/d/' + id + '/view' : '')
+              };
+            });
+          } catch (_) {}
         }
         orders.push({
           id: String(r[0] || ''), submittedAt: String(r[1] || ''),
