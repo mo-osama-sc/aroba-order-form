@@ -32,7 +32,7 @@
       padding: 16px 12px 36px;
       -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 460px; margin: 0 auto; }
+    .container { max-width: 480px; margin: 0 auto; }
     .header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -70,7 +70,7 @@
       display: block;
       font-size: 13px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       color: var(--text);
     }
     label span.req { color: var(--red); }
@@ -78,7 +78,7 @@
       width: 100%;
       border: 1.2px solid var(--border);
       border-radius: 12px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-size: 14px;
       color: var(--text);
       background: #fff;
@@ -89,22 +89,99 @@
       border-color: var(--red);
       box-shadow: 0 0 0 3px rgba(234, 28, 36, 0.10);
     }
-    textarea { resize: vertical; min-height: 86px; line-height: 1.5; }
-    .cats { display: flex; flex-wrap: wrap; gap: 7px; }
-    .cat-btn {
-      border: 1.2px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 12.5px;
+    textarea { resize: vertical; min-height: 60px; line-height: 1.45; }
+    .items-section {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-bottom: 14px;
+    }
+    .items-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .items-head h2 { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); }
+    .item-card {
+      background: #FAFAFA;
+      border: 1.2px solid #E2E5E9;
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .item-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .item-badge {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      color: var(--red-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 8px;
+    }
+    .del-btn {
+      border: none;
+      background: transparent;
+      color: var(--red-dark);
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      padding: 2px 6px;
     }
-    .cat-btn.active {
-      background: var(--red-soft);
-      border-color: var(--red);
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 84px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .photo-btn {
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1.2px dashed var(--red-border);
+      background: #fff;
       color: var(--red-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    .photo-preview {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px;
+    }
+    .photo-preview img {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+    .add-item-btn {
+      width: 100%;
+      border: 1.4px solid var(--red-border);
+      background: var(--red-soft);
+      color: var(--red-dark);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 11px;
+      border-radius: 13px;
+      cursor: pointer;
     }
     .gps-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
     .gps-btn {
@@ -162,51 +239,22 @@
       border-radius: 12px;
       cursor: pointer;
     }
-    .success-box {
-      display: none;
-      text-align: center;
-      padding: 24px 16px;
-    }
+    .success-box { display: none; text-align: center; padding: 24px 16px; }
     .success-icon {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      background: var(--green-soft);
-      border: 2px solid var(--green-border);
-      color: var(--green);
-      font-size: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 50%;
+      background: var(--green-soft); border: 2px solid var(--green-border);
+      color: var(--green); font-size: 34px; display: flex; align-items: center; justify-content: center;
     }
     .order-code {
-      display: inline-block;
-      margin: 8px 0 12px;
-      padding: 6px 14px;
-      border-radius: 10px;
-      background: var(--red-soft);
-      border: 1px solid var(--red-border);
-      color: var(--red-dark);
-      font-weight: 800;
-      font-size: 14px;
-      direction: ltr;
+      display: inline-block; margin: 8px 0 12px; padding: 6px 14px; border-radius: 10px;
+      background: var(--red-soft); border: 1px solid var(--red-border); color: var(--red-dark);
+      font-weight: 800; font-size: 14px; direction: ltr;
     }
     .note { margin-top: 12px; text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
     .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1F2937;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: none;
-      z-index: 99;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #1F2937; color: #fff; padding: 10px 18px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; display: none; z-index: 99; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
     }
   </style>
 </head>
@@ -252,21 +300,13 @@
         <input id="date" type="date" required />
       </div>
 
-      <div class="field">
-        <label>الأصناف المطلوبة</label>
-        <div class="cats" id="catsWrap">
-          <button type="button" class="cat-btn" data-cat="تورت">🎂 تورت</button>
-          <button type="button" class="cat-btn" data-cat="كب كيك">🧁 كب كيك</button>
-          <button type="button" class="cat-btn" data-cat="سينابون">🌀 سينابون</button>
-          <button type="button" class="cat-btn" data-cat="دوناتس">🍩 دوناتس</button>
-          <button type="button" class="cat-btn" data-cat="كيك">🍰 كيك</button>
-          <button type="button" class="cat-btn" data-cat="كاترينج">🎉 كاترينج</button>
+      <!-- Dynamic Products/Items section -->
+      <div class="items-section">
+        <div class="items-head">
+          <h2>المنتجات والأصناف <span style="color:var(--red)">*</span></h2>
         </div>
-      </div>
-
-      <div class="field">
-        <label for="details">تفاصيل الأوردر <span class="req">*</span></label>
-        <textarea id="details" required placeholder="اكتب المقاسات، النكهات، الكمية، أو أي كتابة مطلوبة على التورتة..."></textarea>
+        <div id="itemsContainer"></div>
+        <button type="button" class="add-item-btn" id="addItemBtn">+ إضافة صنف آخر</button>
       </div>
 
       <button type="submit" class="submit-btn" id="submitBtn">تأكيد وإرسال طلب الأوردر</button>
@@ -292,7 +332,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // اختياري: يمكنك وضع رابط Google Apps Script الافتراضي هنا لاحقاً لو حبيت رابط قصير بدون ?api=
     const DEFAULT_APPS_SCRIPT_URL = '';
 
     const regions = {
@@ -328,20 +367,135 @@
     defDate.setDate(defDate.getDate() + 3);
     document.getElementById('date').value = defDate.toISOString().slice(0, 10);
 
-    const selectedCats = new Set();
-    document.querySelectorAll('.cat-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const c = btn.dataset.cat;
-        if (selectedCats.has(c)) {
-          selectedCats.delete(c);
-          btn.classList.remove('active');
-        } else {
-          selectedCats.add(c);
-          btn.classList.add('active');
-        }
-      });
-    });
+    // Dynamic Items Builder
+    let itemSeq = 0;
+    const itemsState = []; // { id, name, quantity, description, imageData }
+    const itemsContainer = document.getElementById('itemsContainer');
 
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const maxDim = 960;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const s = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addItem() {
+      itemsState.push({ id: ++itemSeq, name: '', quantity: '1', description: '', imageData: '' });
+      renderItems();
+    }
+
+    function removeItem(id) {
+      if (itemsState.length <= 1) return;
+      const idx = itemsState.findIndex(x => x.id === id);
+      if (idx >= 0) itemsState.splice(idx, 1);
+      renderItems();
+    }
+
+    function renderItems() {
+      itemsContainer.innerHTML = '';
+      itemsState.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+          <div class="item-card-head">
+            <span class="item-badge">صنف ${idx + 1}</span>
+            ${itemsState.length > 1 ? `<button type="button" class="del-btn" data-del="${item.id}">حذف ✕</button>` : ''}
+          </div>
+          <div class="row-2">
+            <div>
+              <label>اسم المنتج / الصنف ${idx === 0 ? '<span class="req">*</span>' : ''}</label>
+              <input data-field="name" data-id="${item.id}" ${idx === 0 ? 'required' : ''} placeholder="مثال: تورتة عيد ميلاد" value="${escapeAttr(item.name)}" />
+            </div>
+            <div>
+              <label>العدد</label>
+              <input data-field="quantity" data-id="${item.id}" style="text-align:center" placeholder="1" value="${escapeAttr(item.quantity)}" />
+            </div>
+          </div>
+          <div>
+            <label>الوصف (المقاس، النكهة، الكتابة...)</label>
+            <textarea data-field="description" data-id="${item.id}" placeholder="اكتب مواصفات هذا الصنف">${escapeHtml(item.description)}</textarea>
+          </div>
+          <input type="file" accept="image/*" style="display:none" id="file_${item.id}" />
+          ${item.imageData ? `
+            <div class="photo-preview">
+              <img src="${item.imageData}" alt="صورة الصنف" />
+              <div style="flex:1;font-size:12px;">
+                <div style="font-weight:800;color:var(--green)">✓ تم إرفاق الصورة المرجعية</div>
+                <div style="color:var(--muted)">يمكنك تغييرها أو حذفها</div>
+              </div>
+              <button type="button" class="del-btn" data-rm-img="${item.id}">حذف</button>
+            </div>
+          ` : `
+            <button type="button" class="photo-btn" data-pick-img="${item.id}">
+              📷 إضافة صورة مرجعية للصنف (اختياري)
+            </button>
+          `}
+        `;
+        itemsContainer.appendChild(card);
+
+        card.querySelectorAll('input[data-field], textarea[data-field]').forEach(el => {
+          el.addEventListener('input', () => {
+            item[el.dataset.field] = el.value;
+          });
+        });
+
+        const delBtn = card.querySelector(`[data-del="${item.id}"]`);
+        if (delBtn) delBtn.addEventListener('click', () => removeItem(item.id));
+
+        const pickBtn = card.querySelector(`[data-pick-img="${item.id}"]`);
+        const fileInput = card.querySelector(`#file_${item.id}`);
+        if (pickBtn) pickBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          try {
+            item.imageData = await compressImage(f);
+            renderItems();
+          } catch {
+            showToast('تعذّر قراءة الصورة — جرّب صورة أخرى');
+          }
+        });
+
+        const rmImgBtn = card.querySelector(`[data-rm-img="${item.id}"]`);
+        if (rmImgBtn) rmImgBtn.addEventListener('click', () => {
+          item.imageData = '';
+          renderItems();
+        });
+      });
+    }
+
+    function escapeAttr(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    document.getElementById('addItemBtn').addEventListener('click', addItem);
+    addItem(); // Start with 1 item card
+
+    // GPS Location
     let gpsLink = '';
     const gpsBtn = document.getElementById('gpsBtn');
     const gpsStatus = document.getElementById('gpsStatus');
@@ -376,6 +530,21 @@
     }
 
     function collectPayload() {
+      const validItems = itemsState
+        .map(it => ({
+          name: it.name.trim(),
+          quantity: (it.quantity || '1').trim() || '1',
+          description: it.description.trim(),
+          imageData: it.imageData || ''
+        }))
+        .filter(it => it.name || it.description || it.imageData);
+
+      const details = validItems.map((it, i) => {
+        return `${i + 1}) ${it.name} (العدد: ${it.quantity})` +
+          (it.description ? ` — ${it.description}` : '') +
+          (it.imageData ? ' [مرفق صورة مرجعية]' : '');
+      }).join('\n');
+
       return {
         name: document.getElementById('name').value.trim(),
         phone: document.getElementById('phone').value.trim(),
@@ -383,8 +552,9 @@
         address: document.getElementById('address').value.trim(),
         location: gpsLink,
         deliveryDate: document.getElementById('date').value.trim(),
-        categories: Array.from(selectedCats).join('، '),
-        details: document.getElementById('details').value.trim(),
+        categories: validItems.map(i => i.name).filter(Boolean).join('، '),
+        items: validItems,
+        details: details
       };
     }
 
@@ -399,8 +569,7 @@
       );
       if (p.location) lines.push(`اللوكيشن: ${p.location}`);
       lines.push(`تاريخ التسليم: ${p.deliveryDate}`);
-      if (p.categories) lines.push(`الأصناف: ${p.categories}`);
-      lines.push(`تفاصيل الأوردر: ${p.details}`);
+      if (p.details) lines.push(`تفاصيل الأوردر:\n${p.details}`);
       return lines.join('\n');
     }
 
@@ -408,29 +577,29 @@
     const waParam = (params.get('wa') || '').replace(/[^\d]/g, '');
     const waNumber = (waParam.startsWith('01') && waParam.length === 11) ? '2' + waParam : waParam;
     const apiUrl = (params.get('api') || DEFAULT_APPS_SCRIPT_URL || '').trim();
-
     let lastMessage = '';
 
     function openWhatsApp(msg) {
       const encoded = encodeURIComponent(msg);
-      const url = waNumber
-        ? `https://wa.me/${waNumber}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
+      const url = waNumber ? `https://wa.me/${waNumber}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
       window.location.href = url;
     }
 
     document.getElementById('orderForm').addEventListener('submit', async e => {
       e.preventDefault();
       const payload = collectPayload();
+      if (!payload.items.length) {
+        showToast('من فضلك أضف صنف واحد على الأقل');
+        return;
+      }
       const btn = document.getElementById('submitBtn');
-
       if (!apiUrl) {
         openWhatsApp(buildMessage(payload));
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'جاري إرسال طلبك لأروبة...';
+      btn.textContent = 'جاري إرسال طلبك والصور لأروبة...';
 
       try {
         const res = await fetch(apiUrl, {
@@ -449,7 +618,7 @@
           return;
         }
         throw new Error('server_rejected');
-      } catch (err) {
+      } catch {
         showToast('تعذّر الحفظ التلقائي الآن — جاري فتح واتساب كبديل...');
         setTimeout(() => openWhatsApp(buildMessage(payload)), 900);
       } finally {
@@ -465,8 +634,8 @@
     document.getElementById('newOrderBtn').addEventListener('click', () => {
       document.getElementById('orderForm').reset();
       document.getElementById('date').value = defDate.toISOString().slice(0, 10);
-      selectedCats.clear();
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      itemsState.length = 0;
+      addItem();
       gpsLink = '';
       gpsBtn.classList.remove('ok');
       gpsBtn.textContent = '📍 تحديد موقعي الحالي (GPS)';

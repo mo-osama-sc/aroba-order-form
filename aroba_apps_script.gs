@@ -1,25 +1,12 @@
 /**
  * سكريبت ربط فورم عملاء "أروبة" مع Google Sheet وتطبيق الأندرويد "اوردرات أروبة"
- *
- * خطوات التثبيت (مرة واحدة فقط - مجاني 100%):
- * 1. افتح Google Sheet جديد: https://sheets.new  وسمّيه: "طلبات عملاء أروبة"
- * 2. من القائمة العلوية: Extensions (الإضافات) -> Apps Script
- * 3. امسح أي كود موجود والصق هذا الكود بالكامل، ثم غيّر قيمة SECRET_KEY برمز سري خاص بك
- * 4. اضغط Save (حفظ) ثم Deploy (نشر) -> New deployment (نشر جديد)
- *    - Type: Web app (تطبيق ويب)
- *    - Execute as: Me (أنا)
- *    - Who has access: Anyone (أي شخص)
- * 5. انسخ رابط الـ Web App الذي ينتهي بـ /exec وضعه داخل تطبيق "اوردرات أروبة"
- *    (في إعدادات: المناطق والإشعارات -> مزامنة Google Sheet) + نفس الـ SECRET_KEY.
+ * الإصدار المحدّث: يدعم الأصناف المتعددة (اسم المنتج + العدد + الوصف + صورة مرجعية لكل صنف)
  */
 
-// ⚠️ غيّر هذا الرمز السري برقم/كلمة سر خاصة بك وضع نفس القيمة في التطبيق:
-const SECRET_KEY = 'CHANGE_ME_AROBA_2026';
-
-// اختياري: ضع بريدك الإلكتروني لو تحب يوصلك إيميل عند كل طلب جديد (أو سيبه فاضي '')
+const SECRET_KEY = 'aroba2026';
 const NOTIFY_EMAIL = '';
-
 const SHEET_NAME = 'طلبات أروبة';
+const IMAGES_FOLDER_NAME = 'صور أوردرات أروبة';
 
 const HEADERS = [
   'رقم الطلب',
@@ -32,7 +19,8 @@ const HEADERS = [
   'تاريخ التسليم',
   'الأصناف',
   'تفاصيل الأوردر',
-  'الحالة'
+  'الحالة',
+  'بيانات الأصناف والصور (JSON)'
 ];
 
 function getOrCreateSheet_() {
@@ -50,16 +38,43 @@ function getOrCreateSheet_() {
       .setFontColor('#FFFFFF');
     sheet.setFrozenRows(1);
     sheet.setRightToLeft(true);
+  } else if (sheet.getLastColumn() < HEADERS.length) {
+    sheet.getRange(1, 12).setValue(HEADERS[11])
+      .setFontWeight('bold')
+      .setBackground('#EA1C24')
+      .setFontColor('#FFFFFF');
   }
   return sheet;
 }
 
-/** منع حقن المعادلات في Google Sheet (أمان مهم جداً) */
+function getOrCreateImagesFolder_() {
+  const folders = DriveApp.getFoldersByName(IMAGES_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(IMAGES_FOLDER_NAME);
+}
+
+function saveBase64Image_(dataUrl, fileName) {
+  try {
+    if (!dataUrl || typeof dataUrl !== 'string') return '';
+    const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9+.\-]+);base64,(.+)$/);
+    if (!match) return '';
+    const mime = match[1];
+    const b64 = match[2];
+    const bytes = Utilities.base64Decode(b64);
+    if (bytes.length > 3 * 1024 * 1024) return ''; // حد أقصى 3 ميجا للصورة الواحدة
+    const blob = Utilities.newBlob(bytes, mime, fileName);
+    const folder = getOrCreateImagesFolder_();
+    const file = folder.createFile(blob);
+    // ملاحظة: الصورة محفوظة في مجلد Google Drive الخاص بك فقط؛ لفتحها داخل التطبيق مباشرة يمكنك جعل الملف viewable بالرابط أو فتحه من Drive.
+    return 'https://drive.google.com/uc?export=view&id=' + file.getId();
+  } catch (_) {
+    return '';
+  }
+}
+
 function safeCell_(val) {
   let s = String(val === undefined || val === null ? '' : val).trim();
-  if (/^[=+\-@\t\r]/.test(s)) {
-    s = "'" + s;
-  }
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return s;
 }
 
@@ -69,30 +84,58 @@ function jsonOut_(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/** استقبال طلب أوردر جديد من صفحة العملاء (مفتوح للإضافة فقط — لا يكشف أي بيانات) */
 function doPost(e) {
   try {
-    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
-    const data = JSON.parse(raw);
-
+    const data = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
     const name = safeCell_(data.name).substring(0, 120);
     const phone = safeCell_(data.phone).substring(0, 40);
     const region = safeCell_(data.region).substring(0, 80);
     const address = safeCell_(data.address).substring(0, 300);
     const location = safeCell_(data.location).substring(0, 300);
     const deliveryDate = safeCell_(data.deliveryDate).substring(0, 20);
-    const categories = safeCell_(data.categories).substring(0, 200);
-    const details = safeCell_(data.details).substring(0, 1500);
+    const categories = safeCell_(data.categories).substring(0, 250);
+    let details = safeCell_(data.details).substring(0, 2000);
 
-    if (!name || !phone || !details) {
-      return jsonOut_({ ok: false, error: 'missing_required_fields' });
-    }
-
-    const sheet = getOrCreateSheet_();
     const orderId = 'ARO-' + Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyMMdd-HHmmss')
       + '-' + Math.floor(100 + Math.random() * 900);
     const submittedAt = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm');
 
+    // معالجة الأصناف المتعددة + حفظ أي صور مرجعية داخل Google Drive
+    const savedItems = [];
+    if (Array.isArray(data.items)) {
+      for (let i = 0; i < Math.min(data.items.length, 20); i++) {
+        const raw = data.items[i] || {};
+        const itemName = safeCell_(raw.name).substring(0, 120);
+        const itemQty = safeCell_(raw.quantity || '1').substring(0, 30);
+        const itemDesc = safeCell_(raw.description).substring(0, 600);
+        let imageUrl = '';
+        if (raw.imageData) {
+          imageUrl = saveBase64Image_(raw.imageData, orderId + '_item' + (i + 1) + '.jpg');
+        }
+        if (itemName || itemDesc || imageUrl) {
+          savedItems.push({
+            name: itemName,
+            quantity: itemQty || '1',
+            description: itemDesc,
+            imageUrl: imageUrl
+          });
+        }
+      }
+    }
+
+    if (!details && savedItems.length > 0) {
+      details = savedItems.map((it, idx) =>
+        (idx + 1) + ') ' + it.name + ' (العدد: ' + it.quantity + ')' +
+        (it.description ? ' — ' + it.description : '') +
+        (it.imageUrl ? ' [صورة مرجعية]' : '')
+      ).join('\n');
+    }
+
+    if (!name || !phone || (!details && savedItems.length === 0)) {
+      return jsonOut_({ ok: false, error: 'missing_required_fields' });
+    }
+
+    const sheet = getOrCreateSheet_();
     sheet.appendRow([
       orderId,
       submittedAt,
@@ -104,7 +147,8 @@ function doPost(e) {
       deliveryDate,
       categories,
       details,
-      'جديد'
+      'جديد',
+      savedItems.length > 0 ? JSON.stringify(savedItems) : ''
     ]);
 
     if (NOTIFY_EMAIL && NOTIFY_EMAIL.indexOf('@') > 0) {
@@ -112,16 +156,10 @@ function doPost(e) {
         MailApp.sendEmail({
           to: NOTIFY_EMAIL,
           subject: '🎂 أوردر جديد من فورم أروبة: ' + name + ' (' + orderId + ')',
-          body:
-            'الاسم: ' + name + '\n' +
-            'التليفون: ' + phone + '\n' +
-            'المنطقة: ' + region + '\n' +
-            'العنوان: ' + address + '\n' +
-            (location ? 'اللوكيشن: ' + location + '\n' : '') +
-            'تاريخ التسليم: ' + deliveryDate + '\n' +
-            'الأصناف: ' + categories + '\n' +
-            'التفاصيل:\n' + details + '\n\n' +
-            'افتح تطبيق "اوردرات أروبة" لاستلامه تلقائياً وإكمال التسعير.'
+          body: 'الاسم: ' + name + '\nالتليفون: ' + phone + '\nالمنطقة: ' + region +
+                '\nالعنوان: ' + address + (location ? '\nاللوكيشن: ' + location : '') +
+                '\nتاريخ التسليم: ' + deliveryDate +
+                '\nالأصناف:\n' + details
         });
       } catch (_) {}
     }
@@ -132,22 +170,16 @@ function doPost(e) {
   }
 }
 
-/** قراءة الطلبات الجديدة أو تعليمها كـ "تم الاستيراد" — محمي بـ SECRET_KEY فقط */
 function doGet(e) {
   const params = (e && e.parameter) ? e.parameter : {};
-  const action = String(params.action || '');
-  const key = String(params.key || '');
-
-  if (!SECRET_KEY || key !== SECRET_KEY) {
+  if (!SECRET_KEY || String(params.key || '') !== SECRET_KEY) {
     return jsonOut_({ ok: false, error: 'unauthorized' });
   }
-
   const sheet = getOrCreateSheet_();
   const rows = sheet.getDataRange().getValues();
+  const action = String(params.action || '');
 
-  if (action === 'ping') {
-    return jsonOut_({ ok: true, totalRows: Math.max(0, rows.length - 1) });
-  }
+  if (action === 'ping') return jsonOut_({ ok: true, totalRows: Math.max(0, rows.length - 1) });
 
   if (action === 'pending') {
     const orders = [];
@@ -155,17 +187,21 @@ function doGet(e) {
       const r = rows[i];
       const status = String(r[10] || '').trim();
       if (status === '' || status === 'جديد') {
+        const d = r[7] instanceof Date
+          ? Utilities.formatDate(r[7], 'Africa/Cairo', 'yyyy-MM-dd')
+          : String(r[7] || '').trim();
+        let items = [];
+        const rawItemsJson = String(r[11] || '').trim();
+        if (rawItemsJson.startsWith('[')) {
+          try { items = JSON.parse(rawItemsJson); } catch (_) {}
+        }
         orders.push({
-          id: String(r[0] || ''),
-          submittedAt: String(r[1] || ''),
-          name: String(r[2] || ''),
-          phone: String(r[3] || ''),
-          region: String(r[4] || ''),
-          address: String(r[5] || ''),
-          location: String(r[6] || ''),
-          deliveryDate: formatDateCell_(r[7]),
-          categories: String(r[8] || ''),
-          details: String(r[9] || '')
+          id: String(r[0] || ''), submittedAt: String(r[1] || ''),
+          name: String(r[2] || ''), phone: String(r[3] || ''),
+          region: String(r[4] || ''), address: String(r[5] || ''),
+          location: String(r[6] || ''), deliveryDate: d,
+          categories: String(r[8] || ''), details: String(r[9] || ''),
+          items: items
         });
       }
     }
@@ -174,8 +210,6 @@ function doGet(e) {
 
   if (action === 'mark_imported') {
     const targetId = String(params.id || '').trim();
-    if (!targetId) return jsonOut_({ ok: false, error: 'missing_id' });
-
     for (let i = 1; i < rows.length; i++) {
       if (String(rows[i][0] || '').trim() === targetId) {
         sheet.getRange(i + 1, 11).setValue('تم الاستيراد ✓');
@@ -186,12 +220,4 @@ function doGet(e) {
   }
 
   return jsonOut_({ ok: false, error: 'unknown_action' });
-}
-
-function formatDateCell_(val) {
-  if (!val) return '';
-  if (val instanceof Date) {
-    return Utilities.formatDate(val, 'Africa/Cairo', 'yyyy-MM-dd');
-  }
-  return String(val).trim();
 }
