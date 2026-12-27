@@ -112,6 +112,36 @@ function extractDriveFileId_(input) {
   return '';
 }
 
+/** توليد رقم أوردر بسيط ومتسلسل مثل: AROBA-0001, AROBA-0002 ... */
+function nextOrderId_(sheet) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const props = PropertiesService.getScriptProperties();
+    let last = Number(props.getProperty('LAST_ORDER_SEQ') || '0');
+    if (isNaN(last) || last < 0) last = 0;
+
+    // تأكد أن الرقم الجديد لا يكرر أي رقم AROBA- موجود مسبقاً في الشيت
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      for (let i = 0; i < ids.length; i++) {
+        const m = String(ids[i][0] || '').trim().match(/^AROBA-(\d+)$/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > last) last = n;
+        }
+      }
+    }
+
+    const next = last + 1;
+    props.setProperty('LAST_ORDER_SEQ', String(next));
+    return 'AROBA-' + String(next).padStart(4, '0');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
@@ -124,8 +154,8 @@ function doPost(e) {
     const categories = safeCell_(data.categories).substring(0, 250);
     let details = safeCell_(data.details).substring(0, 2000);
 
-    const orderId = 'ARO-' + Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyMMdd-HHmmss')
-      + '-' + Math.floor(100 + Math.random() * 900);
+    const sheet = getOrCreateSheet_();
+    const orderId = nextOrderId_(sheet);
     const submittedAt = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm');
 
     const savedItems = [];
@@ -173,7 +203,6 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: 'missing_required_fields' });
     }
 
-    const sheet = getOrCreateSheet_();
     sheet.appendRow([
       orderId,
       submittedAt,
