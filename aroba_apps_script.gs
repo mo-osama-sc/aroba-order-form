@@ -219,6 +219,22 @@ function doPost(e) {
       viewLinks.length > 0 ? viewLinks.join('\n') : (imageErrors.length > 0 ? 'خطأ حفظ الصورة: ' + imageErrors.join(' | ') : '')
     ]);
 
+    // إرسال إشعار Push فوري (خلال ثانية واحدة) لتطبيق اوردرات أروبة حتى لو الموبايل مقفول
+    try {
+      UrlFetchApp.fetch('https://aroba-push-relay-922756609373.europe-west1.run.app/notify', {
+        method: 'post',
+        contentType: 'application/json',
+        muteHttpExceptions: true,
+        payload: JSON.stringify({
+          secret: SECRET_KEY,
+          externalId: orderId,
+          name: name,
+          region: region,
+          deliveryDate: deliveryDate
+        })
+      });
+    } catch (_) {}
+
     if (NOTIFY_EMAIL && NOTIFY_EMAIL.indexOf('@') > 0) {
       try {
         MailApp.sendEmail({
