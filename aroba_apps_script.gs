@@ -126,7 +126,7 @@ function nextOrderId_(sheet) {
     if (lastRow > 1) {
       const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
       for (let i = 0; i < ids.length; i++) {
-        const m = String(ids[i][0] || '').trim().match(/^AROBA-(\d+)$/i);
+        const m = String(ids[i][0] || '').trim().match(/^AROBA\s*-\s*(\d+)$/i);
         if (m) {
           const n = parseInt(m[1], 10);
           if (!isNaN(n) && n > last) last = n;
@@ -136,7 +136,7 @@ function nextOrderId_(sheet) {
 
     const next = last + 1;
     props.setProperty('LAST_ORDER_SEQ', String(next));
-    return 'AROBA-' + String(next).padStart(4, '0');
+    return 'AROBA - ' + String(next).padStart(3, '0');
   } finally {
     lock.releaseLock();
   }
